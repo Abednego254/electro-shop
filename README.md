@@ -31,6 +31,14 @@ Demo logins: `owner / owner123`, `brian / brian123`, `faith / faith123`.
 
 Employees see their own sales and the price list (no buying prices). The owner sees everything, plus profit.
 
+## Ask the shop
+
+The owner has an **Ask** tab for questions such as "What did we sell most this week?". It uses Google's Gemini with function calling: the model picks a period and calls read-only tools that run the same code as the dashboard. It never writes SQL or changes data.
+
+To turn it on, get a free key at https://aistudio.google.com and set `GEMINI_API_KEY` in `.env`. The question, product names, staff names and totals are sent to Google. Customer names and phone numbers are not. **On the free tier Google may use what is sent to improve its products, so use demo data only**; a real shop should use the paid tier.
+
+Test it without a key: `python tests/assistant_test.py`
+
 ## Demo script (5 minutes)
 
 1. Sign in as `faith`, sell a TV at a lower price (a reason is required). Try a price below the lowest allowed: it is refused.

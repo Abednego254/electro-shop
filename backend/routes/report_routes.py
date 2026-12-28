@@ -12,6 +12,10 @@ bp = Blueprint("reports", __name__)
 @login_required(roles=["owner"])
 def summary():
     start, end = local_range(request.args.get("date_from"), request.args.get("date_to"))
+    return jsonify(build_summary(start, end))
+
+
+def build_summary(start, end):
     sales = Sale.query.filter(Sale.created_at >= start, Sale.created_at < end).all()
     done = [s for s in sales if s.status == "completed"]
 
@@ -49,7 +53,7 @@ def summary():
 
     low_stock = Product.query.filter(Product.is_active.is_(True), Product.stock <= Product.reorder_level).order_by(Product.stock).all()
 
-    return jsonify(
+    return (
         {
             "from": start.isoformat() + "Z",
             "to": end.isoformat() + "Z",

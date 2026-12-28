@@ -122,7 +122,7 @@ function openInfo(title, content, wide = true) {
 /* ---------- shell ---------- */
 
 const TABS = {
-  owner: [['dashboard', 'Dashboard'], ['sale', 'New sale'], ['sales', 'Sales'], ['stock', 'Stock'], ['staff', 'Staff'], ['audit', 'Audit log']],
+  owner: [['dashboard', 'Dashboard'], ['sale', 'New sale'], ['sales', 'Sales'], ['stock', 'Stock'], ['staff', 'Staff'], ['audit', 'Audit log'], ['assistant', 'Ask']],
   employee: [['sale', 'New sale'], ['sales', 'My sales'], ['stock', 'Price list']],
 };
 
@@ -661,7 +661,7 @@ async function viewStaff() {
 const ACTIONS = {
   'sale.create': 'Sale recorded', 'sale.void': 'Sale voided', 'product.create': 'Product added', 'product.update': 'Product changed',
   'stock.restock': 'Stock added', 'stock.adjust': 'Stock corrected', 'staff.create': 'Person added', 'staff.update': 'Person changed',
-  login: 'Signed in', 'login.failed': 'Failed sign-in',
+  login: 'Signed in', 'login.failed': 'Failed sign-in', 'assistant.ask': 'Asked the assistant',
 };
 
 function fmtVal(v) {
@@ -689,7 +689,49 @@ async function viewAudit() {
   $('#audit-filter').onchange = (e) => { state.auditFilter = e.target.value; viewAudit(); };
 }
 
-const VIEWS = { dashboard: viewDashboard, sale: viewSale, sales: viewSales, stock: viewStock, staff: viewStaff, audit: viewAudit };
+/* ---------- ask the shop ---------- */
+
+const EXAMPLES = ['What did we sell most this week?', 'Who gave the most discounts this month?', 'What do I need to restock?'];
+
+function viewAssistant() {
+  $('#view').innerHTML = h`<section class="panel">
+    <h2>Ask about the shop</h2>
+    <p class="muted small">Answers come from your sales and stock records. Your question, product names, staff names and totals are sent to Google to write the answer. Customer details are not.</p>
+    <form id="ask">
+      <label>Your question<input name="question" maxlength="500" required autocomplete="off" placeholder="e.g. ${EXAMPLES[0]}"></label>
+      <button class="primary">Ask</button>
+    </form>
+    <div class="chips" style="margin-top:0.6rem">${EXAMPLES.map((q) => h`<button type="button" class="chip" data-q="${q}">${q}</button>`)}</div>
+    <p class="error" id="ask-error" hidden></p>
+    <p id="answer" style="white-space:pre-wrap;margin-top:1rem" aria-live="polite"></p>
+  </section>`.s;
+
+  const form = $('#ask');
+  const button = $('button', form);
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const box = $('#ask-error');
+    const answer = $('#answer');
+    box.hidden = true;
+    button.disabled = true;
+    answer.textContent = 'Looking at your records…';
+    try {
+      const data = await api('/assistant/ask', { method: 'POST', body: { question: form.question.value } });
+      answer.textContent = data.answer;
+    } catch (err) {
+      answer.textContent = '';
+      box.textContent = err.message;
+      box.hidden = false;
+    }
+    button.disabled = false;
+  };
+  $('#view').onclick = (e) => {
+    const chip = e.target.closest('[data-q]');
+    if (chip && !button.disabled) { form.question.value = chip.dataset.q; form.requestSubmit(); }
+  };
+}
+
+const VIEWS = { assistant: viewAssistant, dashboard: viewDashboard, sale: viewSale, sales: viewSales, stock: viewStock, staff: viewStaff, audit: viewAudit };
 
 /* ---------- start ---------- */
 
