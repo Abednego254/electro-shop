@@ -32,8 +32,9 @@ def create_app(test_config=None):
     db.init_app(app)
     jwt.init_app(app)
 
-    from .routes import auth_routes, product_routes, report_routes, sale_routes, staff_routes
+    from .routes import assistant_routes, auth_routes, product_routes, report_routes, sale_routes, staff_routes
 
+    app.register_blueprint(assistant_routes.bp, url_prefix="/api/assistant")
     app.register_blueprint(auth_routes.bp, url_prefix="/api/auth")
     app.register_blueprint(product_routes.bp, url_prefix="/api/products")
     app.register_blueprint(sale_routes.bp, url_prefix="/api/sales")
